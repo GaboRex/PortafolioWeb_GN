@@ -1,10 +1,7 @@
-import { About } from "@/components/about";
-import { Contact } from "@/components/contact";
+import { Desk } from "@/components/desk";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { Hero } from "@/components/hero";
 import { NeuralNetwork } from "@/components/neutral-network";
-import { Projects } from "@/components/projects";
 
 export default function Home() {
   return (
@@ -12,10 +9,7 @@ export default function Home() {
       <NeuralNetwork />
       <Header />
       <main id="top">
-        <Hero />
-        <About />
-        <Projects />
-        <Contact />
+        <Desk />
       </main>
       <Footer />
     </>

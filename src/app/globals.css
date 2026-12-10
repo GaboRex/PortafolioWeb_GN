@@ -74,6 +74,24 @@ body {
   border-radius: 4px;
 }
 
+/* Elementos del navegador con el color de la paleta, no el por defecto. */
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+  color: var(--ink);
+}
+
+html {
+  scrollbar-color: var(--line) var(--paper);
+}
+
+/* Títulos con líneas equilibradas: evita una palabra huérfana en la última línea. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -140,4 +158,20 @@ body {
   width: 100%;
   max-width: 2400px;
   padding-inline: clamp(1.5rem, 4vw, 4rem);
+}
+/* Contenido dentro de las ventanas del escritorio: secciones más compactas,
+   sin el borde ni el espacio de página que tienen en la vista móvil. */
+.desk-window section {
+  border-top: 0;
+  padding-block: 2.25rem;
+}
+.desk-window .shell {
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+.desk-window h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  margin-bottom: 1.5rem;
+}
+.desk-window article {
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.04);
 }
