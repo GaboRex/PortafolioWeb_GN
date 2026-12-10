@@ -1,6 +1,6 @@
 export function Footer() {
   return (
-    <footer className="border-t border-line py-7 text-sm text-muted">
+    <footer className="border-t border-line pt-7 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] text-sm text-muted">
       <div className="shell">
         © {new Date().getFullYear()} Gabriel Giovanni Neme Benitez
       </div>

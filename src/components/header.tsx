@@ -13,7 +13,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b pt-[env(safe-area-inset-top,0px)] border-line bg-paper/90 backdrop-blur">
       <nav className="shell flex h-[60px] items-center justify-between">
 <a
   href="#top"
@@ -63,7 +63,7 @@ export function Header() {
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="block py-3 text-lg"
+                  className="block py-3 text-lg transition-colors duration-100 active:text-accent"
                 >
                   {l.label}
                 </a>

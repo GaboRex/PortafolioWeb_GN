@@ -2,6 +2,16 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* hover: solo con mouse/trackpad. En pantallas táctiles el :hover queda pegado
+   tras tocar; ahí la respuesta la da :active (utilidad press). */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 :root {
   --paper: #eef2f8;
   --ink: #13213b;
@@ -157,7 +167,14 @@ h4 {
   margin-inline: auto;
   width: 100%;
   max-width: 2400px;
-  padding-inline: clamp(1.5rem, 4vw, 4rem);
+  /* En horizontal el notch queda a un costado: el contenido no se mete debajo. */
+  padding-left: max(clamp(1.5rem, 4vw, 4rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1.5rem, 4vw, 4rem), env(safe-area-inset-right, 0px));
+}
+
+/* Con el visor abierto la página de atrás no se desplaza (iOS la arrastra si no). */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 /* Contenido dentro de las ventanas del escritorio: secciones más compactas,
    sin el borde ni el espacio de página que tienen en la vista móvil. */

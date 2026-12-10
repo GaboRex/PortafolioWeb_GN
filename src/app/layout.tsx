@@ -20,7 +20,10 @@ export const metadata: Metadata = {
 };
 
 // La barra del navegador en celular toma el color de fondo de cada tema.
+// viewport-fit=cover pinta bajo el notch; el contenido se aleja con env(safe-area-inset-*).
 export const viewport: Viewport = {
+  viewportFit: "cover",
+  colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#eef2f8" },
     { media: "(prefers-color-scheme: dark)", color: "#0f1a2e" },
