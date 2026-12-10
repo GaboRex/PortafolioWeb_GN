@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { motion, useDragControls } from "framer-motion";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { About } from "./about";
 import { Contact } from "./contact";
 import { Hero } from "./hero";
+import { MobileHome } from "./mobile-home";
+import { MobileSheet } from "./mobile-sheet";
 import { Projects } from "./projects";
 
 type WindowId = "proyectos" | "sobre" | "contacto";
@@ -23,8 +25,11 @@ function subscribeDesktop(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
-// En el servidor y en el primer render se usa el diseño móvil; en escritorio
-// cambia al de ventanas tras montar, así no hay diferencias de hidratación.
+// El servidor no conoce el ancho de pantalla, así que siempre responde `false`.
+// Por eso nada de lo que se ve al cargar depende de este valor: el diseño de
+// cada tamaño lo decide el CSS (md:hidden / hidden md:flex). Solo se usa
+// después de hidratar, para desmontar lo que el CSS ya oculta y para que los
+// enlaces con ancla abran ventanas en escritorio.
 function useIsDesktop() {
   return useSyncExternalStore(
     subscribeDesktop,
@@ -37,24 +42,10 @@ type OpenWindow = { id: WindowId; z: number; x: number; y: number };
 
 export function Desk() {
   const isDesktop = useIsDesktop();
-
-  if (!isDesktop) {
-    return (
-      <>
-        <Hero />
-        <About />
-        <Projects />
-        <Contact />
-      </>
-    );
-  }
-
-  return <DeskView />;
-}
-
-function DeskView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<OpenWindow[]>([]);
+  // Hoja abierta en celular (una a la vez).
+  const [sheet, setSheet] = useState<WindowId | null>(null);
 
   const openWindow = (id: WindowId) => {
     setOpen((prev) => {
@@ -85,17 +76,30 @@ function DeskView() {
     setOpen((prev) => prev.filter((w) => w.id !== id));
   };
 
-  // Los enlaces del encabezado y "Ver proyectos" usan anclas: en escritorio
-  // abren la ventana correspondiente.
+  // Toda la navegación usa anclas (#proyectos, #sobre, #contacto): en
+  // escritorio abren la ventana; en celular, la hoja. Como abrir agrega una
+  // entrada al historial, el botón "atrás" del teléfono cierra la hoja.
   useEffect(() => {
     const fromHash = () => {
       const match = WINDOWS.find((w) => w.hash === window.location.hash);
-      if (match) openWindow(match.id);
+      if (isDesktop) {
+        if (match) openWindow(match.id);
+      } else {
+        setSheet(match ? match.id : null);
+      }
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
+  }, [isDesktop]);
+
+  const closeSheet = () => {
+    setSheet(null);
+    // Quita el ancla sin sumar otra entrada al historial.
+    if (window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  };
 
   const contentFor: Record<WindowId, React.ReactNode> = {
     proyectos: <Projects />,
@@ -104,52 +108,77 @@ function DeskView() {
   };
 
   return (
-    <div ref={containerRef} className="relative">
-      <Hero />
+    <>
+      {/* El hero se dibuja una sola vez para ambos tamaños: ya no se repite
+          su entrada al pasar del diseño móvil al de ventanas. */}
+      <div ref={containerRef} className="relative">
+        <Hero />
 
-      <div className="absolute right-[clamp(1.5rem,4vw,4rem)] top-1/2 flex -translate-y-1/2 flex-col gap-7">
-        {WINDOWS.map((w) => (
-          <button
-            key={w.id}
-            type="button"
-            onClick={() => openWindow(w.id)}
-            aria-label={`Abrir ${w.label}`}
-            className="press group flex w-28 flex-col items-center gap-2 rounded-xl p-2 text-center text-ink hover:bg-ink/8"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-16 w-16 text-accent drop-shadow-[0_6px_10px_rgb(0_0_0/0.18)]"
-              fill="currentColor"
-              fillOpacity={0.18}
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinejoin="round"
+        <div className="absolute right-[clamp(1.5rem,4vw,4rem)] top-1/2 hidden -translate-y-1/2 flex-col gap-7 md:flex">
+          {WINDOWS.map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              onClick={() => openWindow(w.id)}
+              aria-label={`Abrir ${w.label}`}
+              className="press group flex w-28 flex-col items-center gap-2 rounded-xl p-2 text-center text-ink hover:bg-ink/8"
             >
-              <path d="M2.5 6.5a2 2 0 0 1 2-2h4.6l2 2.2h8.4a2 2 0 0 1 2 2v9.3a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2z" />
-              <path d="M2.5 10h19" fill="none" />
-            </svg>
-            <span className="text-[15px] font-medium">{w.label}</span>
-          </button>
-        ))}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-16 w-16 text-accent drop-shadow-[0_6px_10px_rgb(0_0_0/0.18)]"
+                fill="currentColor"
+                fillOpacity={0.18}
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinejoin="round"
+              >
+                <path d="M2.5 6.5a2 2 0 0 1 2-2h4.6l2 2.2h8.4a2 2 0 0 1 2 2v9.3a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2z" />
+                <path d="M2.5 10h19" fill="none" />
+              </svg>
+              <span className="text-[15px] font-medium">{w.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {isDesktop &&
+          open.map((w) => (
+            <DeskWindow
+              key={w.id}
+              title={WINDOWS.find((x) => x.id === w.id)?.label ?? ""}
+              meta={WINDOWS.find((x) => x.id === w.id)?.meta ?? ""}
+              x={w.x}
+              y={w.y}
+              z={w.z}
+              constraints={containerRef}
+              onFocus={() => focusWindow(w.id)}
+              onClose={() => closeWindow(w.id)}
+            >
+              {contentFor[w.id]}
+            </DeskWindow>
+          ))}
       </div>
 
-      {open.map((w) => (
-        <DeskWindow
-          key={w.id}
-          title={WINDOWS.find((x) => x.id === w.id)?.label ?? ""}
-          meta={WINDOWS.find((x) => x.id === w.id)?.meta ?? ""}
-          x={w.x}
-          y={w.y}
-          z={w.z}
-          constraints={containerRef}
-          onFocus={() => focusWindow(w.id)}
-          onClose={() => closeWindow(w.id)}
-        >
-          {contentFor[w.id]}
-        </DeskWindow>
-      ))}
-    </div>
+      {/* Pantalla de inicio del celular. Viene en el HTML del servidor y el
+          CSS la oculta en escritorio desde el primer cuadro; tras hidratar se
+          desmonta ahí. */}
+      {!isDesktop && (
+        <div className="md:hidden">
+          <MobileHome />
+          <AnimatePresence>
+            {sheet && (
+              <MobileSheet
+                key={sheet}
+                title={WINDOWS.find((w) => w.id === sheet)?.label ?? ""}
+                onClose={closeSheet}
+              >
+                {contentFor[sheet]}
+              </MobileSheet>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+    </>
   );
 }
 

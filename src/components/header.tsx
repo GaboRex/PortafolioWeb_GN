@@ -1,17 +1,12 @@
-"use client";
-
-import { useState } from "react";
 import { ThemeToggle } from "./theme-toogle";
 
 const LINKS = [
-  { href: "#sobre", label: "Sobre mí" },
   { href: "#proyectos", label: "Proyectos" },
+  { href: "#sobre", label: "Sobre mí" },
   { href: "#contacto", label: "Contacto" },
 ];
 
 export function Header() {
-  const [open, setOpen] = useState(false);
-
   return (
     <header className="sticky top-0 z-20 border-b pt-[env(safe-area-inset-top,0px)] border-line bg-paper/90 backdrop-blur">
       <nav className="shell flex h-[60px] items-center justify-between">
@@ -41,37 +36,9 @@ export function Header() {
             </a>
           ))}
 
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="menu-movil"
-            onClick={() => setOpen(!open)}
-            className="press h-10 cursor-pointer rounded-full border border-line bg-card px-4 text-ink sm:hidden"
-          >
-            {open ? "Cerrar" : "Menú"}
-          </button>
-
           <ThemeToggle />
         </div>
       </nav>
-
-      {open && (
-        <div id="menu-movil" className="border-t border-line sm:hidden">
-          <ul className="shell flex flex-col py-2">
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="block py-3 text-lg transition-colors duration-100 active:text-accent"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </header>
   );
 }

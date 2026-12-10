@@ -35,9 +35,9 @@ export function Hero() {
         };
 
   return (
-    <div className="flex min-h-[calc(100svh-61px)] items-center">
+    <div className="flex min-h-[calc(100svh-61px-env(safe-area-inset-top,0px))] items-center pb-28 md:min-h-[calc(100svh-61px)] md:pb-0">
       <div className="shell relative">
-        <h1 className="font-display text-[clamp(2.1rem,9.5vw,10rem)] font-extrabold leading-none tracking-tighter">
+        <h1 className="font-display text-[clamp(3rem,16.5vw,5rem)] font-extrabold leading-[0.92] tracking-tighter md:text-[clamp(2.1rem,9.5vw,10rem)] md:leading-none">
           <motion.span className="block" {...enter(STEPS.title)}>
             Gabriel
           </motion.span>
@@ -47,16 +47,25 @@ export function Hero() {
         </h1>
 
         <motion.p
-          className="mb-8 mt-6 max-w-2xl text-lg text-muted lg:text-xl"
+          className="mt-5 max-w-[30ch] text-lg leading-relaxed text-muted md:mb-8 md:max-w-2xl md:mt-6 md:text-lg lg:text-xl"
           {...enter(STEPS.text)}
         >
-          Fullstack & Systems Engineer. Construyo aplicaciones web completas con
-          TypeScript y Next.js, y diseño agentes de IA que responden con el
-          conocimiento de tu negocio.
+          {/* Celular: una descripción corta; escritorio: la completa. */}
+          <span className="block font-medium text-ink md:inline md:font-normal md:text-muted">
+            Fullstack & Systems Engineer.
+          </span>{" "}
+          <span className="md:hidden">
+            Apps web completas y agentes de IA que conocen tu negocio.
+          </span>
+          <span className="hidden md:inline">
+            Construyo aplicaciones web completas con TypeScript y Next.js, y
+            diseño agentes de IA que responden con el conocimiento de tu
+            negocio.
+          </span>
         </motion.p>
 
         <motion.div
-          className="flex flex-wrap gap-3"
+          className="hidden gap-3 md:flex"
           {...enter(STEPS.actions)}
         >
           <a

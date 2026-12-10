@@ -84,20 +84,26 @@ export function About() {
         </div>
 
         <div>
-          <h3 className="mb-6 font-display text-2xl font-bold md:text-3xl">
+          <h3 className="mb-5 font-display text-2xl font-bold md:mb-6 md:text-3xl">
             Qué hago
           </h3>
-          <ul className="grid gap-4 md:grid-cols-3">
+          {/* Lista con divisores en lugar de tres tarjetas iguales: en celular
+              ocupaba casi dos pantallas y no agregaba información. */}
+          <ul className="grid border-t border-line md:grid-cols-3 md:gap-10 md:border-t-0">
             {SERVICES.map((s) => (
               <li
                 key={s.title}
-                className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-6"
+                className="flex gap-4 border-b border-line py-5 md:flex-col md:gap-3 md:border-b-0 md:border-t md:pb-0 md:pt-6"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent/12 text-accent">
+                <span className="mt-0.5 shrink-0 text-accent">
                   {ICONS[s.icon]}
                 </span>
-                <h4 className="font-display text-xl font-bold">{s.title}</h4>
-                <p className="text-[15px] text-muted">{s.text}</p>
+                <div>
+                  <h4 className="font-display text-lg font-bold md:text-xl">
+                    {s.title}
+                  </h4>
+                  <p className="mt-1.5 text-[15px] text-muted">{s.text}</p>
+                </div>
               </li>
             ))}
           </ul>
